@@ -1,44 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link rel="stylesheet"
-          href="https://tools-static.wmflabs.org/cdnjs/ajax/libs/twitter-bootstrap/4.4.0/css/bootstrap.min.css">
-    <title>masz</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" href="{{ url_for('static', filename='masz.css') }}">
+    <title>{% block title %}masz{% endblock %}</title>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-    <div class="container">
-        <ul class="navbar-nav mr-auto">
-            <li class="nav-item">
-                <a class="navbar-brand" href="/">masz</a>
-            </li>
-        </ul>
+<header class="topbar">
+    <div class="wrap topbar-inner">
+        <a class="brand" href="{{ url_for('index') }}">masz <span class="brand-sub">writing-style similarity for checkusers</span></a>
+        {% if session.username %}
+        <nav class="userbox">
+            <a href="{{ url_for('checkuser') }}">New check</a>
+            <span class="username" title="Logged in as">{{ session.username }}</span>
+            <form method="post" action="{{ url_for('logout') }}" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-quiet">Log out</button>
+            </form>
+        </nav>
+        {% endif %}
     </div>
-</nav>
+</header>
 
-
-<div class="container mt-3">
+<main class="wrap">
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="notice notice-warning" role="alert">
+        <ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
+</main>
 
-    <hr/>
-    <a href="/">Main page</a>
-    &middot;
-    <a href="https://checkuser.wikimedia.org/wiki/Help:Masz" class="text-muted">
-        User manual (non-public)</a>
-    &middot;
-    <a href="https://www.mediawiki.org/wiki/User:Ladsgroup/masz" class="text-muted">
-        more info (public page)</a>
-    &middot;
-    <a href="https://phabricator.wikimedia.org/tag/masz" class="text-muted">
-        report issues
-    </a>
-    &middot;
-    <a href="https://github.com/Ladsgroup/masz-web" class="text-muted">
-        source code</a>
-</div>
+<footer class="wrap footer">
+    <a href="https://checkuser.wikimedia.org/wiki/Help:Masz" rel="noopener noreferrer">User manual (non-public)</a>
+    <a href="https://www.mediawiki.org/wiki/User:Ladsgroup/masz" rel="noopener noreferrer">About</a>
+    <a href="https://phabricator.wikimedia.org/tag/masz" rel="noopener noreferrer">Report issues</a>
+    <a href="https://github.com/Ladsgroup/masz-web" rel="noopener noreferrer">Source code</a>
+</footer>
 </body>
 </html>

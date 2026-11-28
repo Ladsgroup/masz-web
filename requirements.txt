@@ -1,5 +1,8 @@
-Flask==1.1.2
-Flask-Session
-requests==2.23.0
-mwoauth
-pyyaml
+Flask>=3.0,<4
+Flask-Session>=0.8
+requests>=2.32.3
+mwoauth>=0.4
+PyYAML>=6.0
+# used by the masz submodule
+numpy>=1.24
+scipy>=1.10

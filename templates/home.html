@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 {% block content %}
-{% if username %}Hello, {{username}}{% endif %}</br>
-
-See <a href="https://www.mediawiki.org/wiki/User:Ladsgroup/masz">[[mw:User:Ladsgroup/masz]]</a>
-<ul class="list-group" style="margin-top: 1em;">
+<section class="card hero">
+    <h1>Find accounts that write alike</h1>
+    <p>masz compares how accounts write in signed discussions — their choice of
+        common words, punctuation and, optionally, the hours they are active — and
+        ranks the accounts most similar to a given one. It is meant to help
+        checkusers decide where to look; a similar writing style is a hint, not proof.</p>
     {% if username %}
-        <li class="list-group-item"><a href="/checkuser">Check a user</a></li>
-        <li class="list-group-item"><a href="/auth/logout">Logout</a></li>
+    <p>Hello, <strong>{{ username }}</strong>.</p>
+    <a class="btn btn-primary" href="{{ url_for('checkuser') }}">Check an account</a>
     {% else %}
-        <li class="list-group-item"><a href="/auth/login">Login</a></li>
+    <p>Access is limited to checkusers of the supported wikis. Log in with your
+        Wikimedia account; your checkuser rights are verified for every check.</p>
+    <a class="btn btn-primary" href="{{ url_for('login') }}">Log in with Wikimedia</a>
     {% endif %}
-</ul>
+</section>
 {% endblock %}

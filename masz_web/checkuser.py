@@ -1,7 +1,9 @@
-import urllib.parse
+"""Who may check which wiki."""
+import time
 
 import requests
 
+# Users allowed to run checks on every supported wiki (tool maintainers).
 GODS = ['Ladsgroup']
 
 allowed_wikis = sorted([
@@ -18,33 +20,60 @@ allowed_wikis = sorted([
     'www.wikidata.org',
 ])
 
-
 special_wikis = {
     'www.wikidata.org': 'wikidatawiki',
 }
 
+USER_AGENT = 'masz-web (https://github.com/Ladsgroup/masz-web)'
+API_TIMEOUT = 10
+# Group membership is re-checked at most this often per (user, wiki), so a
+# removed checkuser loses access within minutes.
+CACHE_SECONDS = 300
+_cache = {}
+
+
+def is_checkuser(username, wiki):
+    """Is ``username`` in the checkuser group on ``wiki``? Fails closed."""
+    key = (username, wiki)
+    hit = _cache.get(key)
+    if hit and hit[0] > time.monotonic():
+        return hit[1]
+    try:
+        response = requests.get(
+            'https://%s/w/api.php' % wiki,
+            params={
+                'action': 'query',
+                'list': 'users',
+                'ususers': username,
+                'usprop': 'groups',
+                'format': 'json',
+                'formatversion': '2',
+            },
+            headers={'User-Agent': USER_AGENT},
+            timeout=API_TIMEOUT,
+        )
+        response.raise_for_status()
+        users = response.json().get('query', {}).get('users') or []
+    except (requests.RequestException, ValueError):
+        return False  # don't cache failures
+    allowed = bool(users) and 'checkuser' in users[0].get('groups', [])
+    _cache[key] = (time.monotonic() + CACHE_SECONDS, allowed)
+    return allowed
+
+
 def auth_user_in_wiki(username, wiki):
-    if username in GODS:
-        return True
+    # The allow-list is checked for everybody: the wiki name ends up in API
+    # URLs and file names.
     if wiki not in allowed_wikis:
         return False
-    api_result = requests.get('https://' + wiki + '/w/api.php', {
-        'action': 'query',
-        'list': 'users',
-        'ususers': username,
-        'usprop': 'groups',
-        'format': 'json'
-    }).json()
-    users = api_result.get('query', {}).get('users')
-    if not users:
-        return False
-    if 'checkuser' in users[0].get('groups', []):
+    if username in GODS:
         return True
-    return False
+    return is_checkuser(username, wiki)
+
 
 def get_wiki_db_name(url):
     if url in special_wikis:
         return special_wikis[url]
-    if '.wikipedia.org' in url:
-        return url.split('.')[0] + 'wiki'
-    return url.split('.')[0] + url.split('.')[1]
+    if url.endswith('.wikipedia.org'):
+        return url.split('.')[0].replace('-', '_') + 'wiki'
+    return url.split('.')[0].replace('-', '_') + url.split('.')[1]

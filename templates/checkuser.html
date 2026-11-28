@@ -1,18 +1,49 @@
 {% extends "base.html" %}
+{% block title %}New check · masz{% endblock %}
 {% block content %}
-    <form action="/checkuser" method="post">
-        <div class="form-group">
+<section class="card">
+    <h1>Check an account</h1>
+    {% if not wikis %}
+    <div class="notice notice-error">No wiki has statistics yet.</div>
+    {% else %}
+    <form method="post" action="{{ url_for('checkuser_post') }}" class="form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
             <label for="wiki">Wiki</label>
-            <select id="wiki" name="wiki" class="form-select form-control">
-                {% for wiki in allowed_wikis %}
-                <option value="{{wiki}}">{{wiki}}</option>
+            <select id="wiki" name="wiki" required>
+                {% for wiki in wikis %}
+                <option value="{{ wiki }}" {% if form.get('wiki') == wiki %}selected{% endif %}>{{ wiki }}</option>
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
+        <div class="field">
             <label for="username">Username</label>
-            <input type="string" id="username" name="username" class="form-control">
+            <input type="text" id="username" name="username" required maxlength="85"
+                   spellcheck="false" autocapitalize="off" dir="auto" value="{{ form.get('username', '') }}">
         </div>
-        <button type="submit" class="btn btn-primary">Get results</button>
+        <div class="field">
+            <label for="reason">Reason</label>
+            <input type="text" id="reason" name="reason" required maxlength="500" dir="auto"
+                   value="{{ form.get('reason', '') }}" aria-describedby="reason-help">
+            <p class="help" id="reason-help">Kept in the tool's audit log, as for CheckUser.</p>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="top">Results</label>
+                <select id="top" name="top">
+                    {% for n in result_sizes %}
+                    <option value="{{ n }}" {% if (form.get('top') or '20') == n|string %}selected{% endif %}>{{ n }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field checkbox">
+                <input type="checkbox" id="hours" name="hours"
+                       {% if not form or form.get('hours') == 'on' %}checked{% endif %}>
+                <label for="hours">Also compare hours of activity</label>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Run check</button>
     </form>
+    {% endif %}
+</section>
 {% endblock %}

@@ -1,39 +1,70 @@
 {% extends "base.html" %}
+{% block title %}{{ user }} · masz{% endblock %}
 {% block content %}
-<style>
-    pre {
-        padding: 1em;
-        white-space: pre-wrap;
-        overflow-x: hidden;
-        word-wrap: break-word;
-        background-color: #f8f9fa;
-        color: #000;
-        border: 1px solid #eaecf0;
-        margin-top: 5px;
-    }
-</style>
-{% if error %}
-<div class="alert alert-danger" role="alert">
-    {{error}}
-</div>
-{% else %}
-<table class="table">
-    <thead>
-    <tr>
-        <th scope="col">#</th>
-        <th scope="col">Username</th>
-        <th scope="col">score</th>
-    </tr>
-    </thead>
-    <tbody>
-    {% for row in result %}
-    <tr>
-        <th scope="row">{{row[0]}}</th>
-        <td>{{row[1]}}</td>
-        <td>{{row[2]}}</td>
-    </tr>
-    {% endfor %}
-    </tbody>
-</table>
-{% endif %}
+<section class="card">
+    <h1>Accounts writing like <bdi>{{ user }}</bdi></h1>
+    <p class="meta">
+        {{ wiki }} · statistics from {{ updated }} · {{ n_users }} accounts with ≥ {{ min_words }} words
+        · {% if hours %}style + activity hours{% else %}style only{% endif %}
+    </p>
+    <p class="links">
+        <a href="https://{{ wiki }}/wiki/Special:Contributions/{{ user|urlencode }}" rel="noopener noreferrer">contributions</a>
+        <a href="https://{{ wiki }}/wiki/Special:CheckUser/{{ user|urlencode }}" rel="noopener noreferrer">CheckUser</a>
+        <a href="https://meta.wikimedia.org/wiki/Special:CentralAuth/{{ user|urlencode }}" rel="noopener noreferrer">CentralAuth</a>
+    </p>
+
+    {% if error %}
+    <div class="notice notice-error" role="alert">{{ error }}</div>
+    {% else %}
+    <div class="notice">
+        A high score means the accounts use common words and punctuation in an unusually
+        similar way. People working on the same topics or doing the same tasks (e.g. closing
+        deletion discussions) also look alike — open “why” to see what they share.
+    </div>
+    <div class="table-wrap">
+    <table class="results">
+        <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Account</th>
+            <th scope="col">Similarity <span class="help">(σ above average)</span></th>
+            <th scope="col" class="num">Style</th>
+            {% if hours %}<th scope="col" class="num">Hours</th>{% endif %}
+        </tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+        <tr>
+            <td class="rank">{{ loop.index }}</td>
+            <td class="account">
+                <bdi class="name">{{ row.user }}</bdi>
+                <span class="row-links">
+                    <a href="https://{{ wiki }}/wiki/Special:Contributions/{{ row.user|urlencode }}" rel="noopener noreferrer">contribs</a>
+                    <a href="https://{{ wiki }}/wiki/Special:CheckUser/{{ row.user|urlencode }}" rel="noopener noreferrer">CU</a>
+                    <a href="https://meta.wikimedia.org/wiki/Special:CentralAuth/{{ row.user|urlencode }}" rel="noopener noreferrer">CA</a>
+                </span>
+                <details>
+                    <summary>why</summary>
+                    <p class="help">Words and punctuation both accounts use more (or less) than average, as z-scores:</p>
+                    <ul class="chips">
+                        {% for feature, za, zb in row.shared %}
+                        <li><bdi>{{ feature }}</bdi> <span class="z">{{ '%+.1f'|format(za) }} / {{ '%+.1f'|format(zb) }}</span></li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            </td>
+            <td class="similarity">
+                <meter min="0" max="6" low="2" high="3.5" optimum="0" value="{{ [[row.z, 0]|max, 6]|min }}"></meter>
+                <span class="num">{{ '%.2f'|format(row.z) }}</span>
+            </td>
+            <td class="num">{{ '%.2f'|format(row.style) }}</td>
+            {% if hours %}<td class="num">{{ '%.2f'|format(row.hours) }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% endif %}
+    <p><a class="btn" href="{{ url_for('checkuser') }}">New check</a></p>
+</section>
 {% endblock %}

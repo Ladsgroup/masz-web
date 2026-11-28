@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · masz{% endblock %}
+{% block content %}
+<section class="card">
+    <h1>{{ code }} — {{ name }}</h1>
+    {% if description %}<p>{{ description }}</p>{% else %}<p>Something went wrong. Please try again later.</p>{% endif %}
+    <p><a class="btn" href="{{ url_for('index') }}">Back to the main page</a></p>
+</section>
+{% endblock %}
