@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ user }} · masz{% endblock %}
 {% block content %}
-<section class="card">
+<section class="page">
     <h1>Accounts writing like <bdi>{{ user }}</bdi></h1>
     <p class="meta">
         {{ wiki }} · statistics from {{ updated }} · {{ n_users }} accounts with ≥ {{ min_words }} words
@@ -17,9 +17,14 @@
     <div class="notice notice-error" role="alert">{{ error }}</div>
     {% else %}
     <div class="notice">
-        A high score means the accounts use common words and punctuation in an unusually
+        <p>A high score means the accounts use common words and punctuation in an unusually
         similar way. People working on the same topics or doing the same tasks (e.g. closing
-        deletion discussions) also look alike — open “why” to see what they share.
+        deletion discussions) also look alike — open “why” to see what they share.</p>
+        <p><strong>Match</strong> is roughly how many unrelated accounts would score this
+        high: <span class="badge badge-strong">strong</span> ≤ 0.1,
+        <span class="badge badge-possible">possible</span> ≤ 1, otherwise
+        <span class="badge badge-weak">weak</span>. On a large wiki the whole list has a high
+        σ; only strong and possible matches stand out from unrelated accounts.</p>
     </div>
     <div class="table-wrap">
     <table class="results">
@@ -27,7 +32,8 @@
         <tr>
             <th scope="col">#</th>
             <th scope="col">Account</th>
-            <th scope="col">Similarity <span class="help">(σ above average)</span></th>
+            <th scope="col">Match <span class="help">(unrelated accounts this close)</span></th>
+            <th scope="col" class="num">σ</th>
             <th scope="col" class="num">Style</th>
             {% if hours %}<th scope="col" class="num">Hours</th>{% endif %}
         </tr>
@@ -54,9 +60,14 @@
                 </details>
             </td>
             <td class="similarity">
-                <meter min="0" max="6" low="2" high="3.5" optimum="0" value="{{ [[row.z, 0]|max, 6]|min }}"></meter>
-                <span class="num">{{ '%.2f'|format(row.z) }}</span>
+                {% if row.strength %}
+                <span class="badge badge-{{ row.strength }}">{{ row.strength }}</span>
+                <span class="num">{{ ('%.0f' if row.expected >= 10 else '%.2g')|format(row.expected) }}</span>
+                {% else %}
+                <span class="help">too few accounts to estimate</span>
+                {% endif %}
             </td>
+            <td class="num">{{ '%.2f'|format(row.z) }}</td>
             <td class="num">{{ '%.2f'|format(row.style) }}</td>
             {% if hours %}<td class="num">{{ '%.2f'|format(row.hours) }}</td>{% endif %}
         </tr>

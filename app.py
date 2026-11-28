@@ -185,11 +185,11 @@ def register_routes(app):
                       '(or the account does not exist). Check the spelling.' % (
                           target, finder.min_words, wiki))
         rows = []
-        for other, score, style, activity, z in finder.similar(
-                target, top, hours_weight=None if hours else 0):
+        for m in finder.matches(target, top, hours_weight=None if hours else 0):
             rows.append({
-                'user': other, 'score': score, 'z': z, 'style': style, 'hours': activity,
-                'shared': finder.explain(target, other, top=8),
+                'user': m.user, 'score': m.score, 'z': m.z, 'style': m.style, 'hours': m.hours,
+                'expected': m.expected, 'strength': m.strength,
+                'shared': finder.explain(target, m.user, top=8),
             })
         return flask.render_template(
             'checkuser_done.html', wiki=wiki, user=target, rows=rows, hours=hours,

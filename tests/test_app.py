@@ -2,11 +2,15 @@ import importlib
 import os
 import re
 import sys
+from collections import namedtuple
 
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+
+
+Match = namedtuple('Match', 'user score style hours z expected strength')
 
 
 class FakeFinder:
@@ -17,9 +21,10 @@ class FakeFinder:
     def __contains__(self, user):
         return user in self.users
 
-    def similar(self, user, top, hours_weight=None):
+    def matches(self, user, top, hours_weight=None):
         self.last_hours_weight = hours_weight
-        return [('Bob', 3.1, 0.6, 0.97, 4.2), ('Carol <script>', 1.0, 0.3, 0.9, 1.5)][:top]
+        return [Match('Bob', 3.1, 0.6, 0.97, 4.2, 0.05, 'strong'),
+                Match('Carol <script>', 1.0, 0.3, 0.9, 1.5, 12.0, 'weak')][:top]
 
     def explain(self, a, b, top=8):
         return [('the', 2.5, 2.1), ('<,>', 1.2, 1.9)]
@@ -103,6 +108,7 @@ def test_check_results_escaped_and_audited(client, app_module):
     assert 'Carol &lt;script&gt;' in html and 'Carol <script>' not in html
     assert 'Special:Contributions/Carol%20%3Cscript%3E' in html
     assert '&lt;,&gt;' in html
+    assert 'badge-strong">strong</span>' in html and 'badge-weak">weak</span>' in html
     assert app_module.FINDER.last_hours_weight is None
     log = client.application.audit_path.read_text()
     assert '"event": "check"' in log and '"target": "Alice"' in log
