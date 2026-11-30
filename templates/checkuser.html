@@ -4,7 +4,7 @@
 <section class="page">
     <h1>Check an account</h1>
     {% if not wikis %}
-    <div class="notice notice-error">No wiki has statistics yet.</div>
+    <div class="notice notice-error">You are not a checkuser on any of the supported wikis.</div>
     {% else %}
     <form method="post" action="{{ url_for('checkuser_post') }}" class="form" autocomplete="off">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

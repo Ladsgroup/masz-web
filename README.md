@@ -17,8 +17,9 @@ The statistics are built by masz (`masz/dump_reader.py` and
 `find_socks.py WIKI USER --rebuild`, run monthly by `masz/updater.sh`),
 possibly on another machine. The web app only needs the resulting
 `model_{wiki}.npz` files in `masz/data/` (copy them with `rsync -a`), and
-picks up replaced files without a restart. Only wikis that are in
-`allowed_wikis` (`masz_web/checkuser.py`) *and* have a model are offered.
+picks up replaced files without a restart. The wiki dropdown lists only the
+wikis that are in `allowed_wikis` (`masz_web/checkuser.py`), have a model,
+and where the user is a checkuser.
 
 ## Configuration
 

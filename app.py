@@ -8,7 +8,7 @@ import flask
 import mwoauth
 import yaml
 
-from masz_web.checkuser import allowed_wikis, auth_user_in_wiki, get_wiki_db_name
+from masz_web.checkuser import allowed_wikis, auth_user_in_wiki, get_wiki_db_name, wikis_for_user
 from masz_web.security import audit, check_csrf, csrf_token, set_security_headers
 
 __dir__ = os.path.dirname(os.path.abspath(__file__))
@@ -68,6 +68,11 @@ def wiki_choices():
     """Supported wikis that have statistics."""
     have_data = set(available_wikis())
     return [w for w in allowed_wikis if get_wiki_db_name(w) in have_data]
+
+
+def user_wiki_choices():
+    """Supported wikis the logged-in user may check (for the dropdown)."""
+    return wikis_for_user(flask.session['username'], wiki_choices())
 
 
 def regenerate_session(app):
@@ -133,7 +138,7 @@ def register_routes(app):
     @app.route('/checkuser', methods=['GET'])
     @authenticated
     def checkuser():
-        return flask.render_template('checkuser.html', wikis=wiki_choices(),
+        return flask.render_template('checkuser.html', wikis=user_wiki_choices(),
                                      result_sizes=RESULT_SIZES, form={})
 
     @app.route('/checkuser', methods=['POST'])
@@ -163,7 +168,7 @@ def register_routes(app):
         if errors:
             for e in errors:
                 flask.flash(e)
-            return flask.render_template('checkuser.html', wikis=wiki_choices(),
+            return flask.render_template('checkuser.html', wikis=user_wiki_choices(),
                                          result_sizes=RESULT_SIZES, form=form), 400
 
         if not auth_user_in_wiki(flask.session['username'], wiki):
@@ -181,9 +186,8 @@ def register_routes(app):
             return flask.render_template(
                 'checkuser_done.html', wiki=wiki, user=target, rows=[], updated=updated,
                 n_users=len(finder.users), min_words=finder.min_words, hours=hours,
-                error='%s has fewer than %d words in signed discussions on %s '
-                      '(or the account does not exist). Check the spelling.' % (
-                          target, finder.min_words, wiki))
+                error='There is not enough data about %s on %s (or the account does '
+                      'not exist). Check the spelling.' % (target, wiki))
         rows = []
         for m in finder.matches(target, top, hours_weight=None if hours else 0):
             rows.append({

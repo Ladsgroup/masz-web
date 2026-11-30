@@ -1,11 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="page hero">
-    <h1>Find accounts that write alike</h1>
-    <p>masz compares how accounts write in signed discussions — their choice of
-        common words, punctuation and, optionally, the hours they are active — and
-        ranks the accounts most similar to a given one. It is meant to help
-        checkusers decide where to look; a similar writing style is a hint, not proof.</p>
+    <h1>Find related accounts</h1>
+    <p>masz ranks the accounts most similar to a given one. It is meant to help
+        checkusers decide where to look; a match is a hint, not proof.</p>
     {% if username %}
     <p>Hello, <strong>{{ username }}</strong>.</p>
     <a class="btn btn-primary" href="{{ url_for('checkuser') }}">Check an account</a>

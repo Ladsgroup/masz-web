@@ -47,7 +47,10 @@ def client(app_module, tmp_path, monkeypatch):
         'AUDIT_LOG': str(tmp_path / 'audit.log'), 'SESSION_COOKIE_SECURE': False,
     })
     app.audit_path = tmp_path / 'audit.log'
-    monkeypatch.setattr(app_module, 'auth_user_in_wiki', lambda user, wiki: user == 'CU')
+    from masz_web import checkuser
+    # CU: checkuser everywhere; EnCU: only on en.wikipedia.org
+    monkeypatch.setattr(checkuser, 'is_checkuser', lambda user, wiki: (
+        user == 'CU' or (user, wiki) == ('EnCU', 'en.wikipedia.org')))
     c = app.test_client()
     c.application = app
     return c
@@ -99,12 +102,22 @@ def test_form_has_csrf_token(client):
     assert b'fa.wikipedia.org' in r.data and b'it.wikipedia.org' not in r.data  # no data for itwiki
 
 
+def test_dropdown_lists_only_wikis_user_can_check(client):
+    login(client, 'EnCU')
+    r = client.get('/checkuser')
+    assert b'value="en.wikipedia.org"' in r.data and b'value="fa.wikipedia.org"' not in r.data
+    login(client, 'Mallory')
+    r = client.get('/checkuser')
+    assert b'not a checkuser on any of the supported wikis' in r.data
+    assert b'name="wiki"' not in r.data
+
+
 def test_check_results_escaped_and_audited(client, app_module):
     login(client)
     r = check(client)
     assert r.status_code == 200
     html = r.data.decode()
-    assert 'Accounts writing like <bdi>Alice</bdi>' in html
+    assert 'Accounts similar to <bdi>Alice</bdi>' in html
     assert 'Carol &lt;script&gt;' in html and 'Carol <script>' not in html
     assert 'Special:Contributions/Carol%20%3Cscript%3E' in html
     assert '&lt;,&gt;' in html
@@ -145,7 +158,7 @@ def test_unknown_user(client):
     login(client)
     r = check(client, username='Nobody')
     assert r.status_code == 200
-    assert b'fewer than 1000 words' in r.data
+    assert b'not enough data about Nobody' in r.data
 
 
 def test_logout(client):

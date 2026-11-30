@@ -2,10 +2,10 @@
 {% block title %}{{ user }} · masz{% endblock %}
 {% block content %}
 <section class="page">
-    <h1>Accounts writing like <bdi>{{ user }}</bdi></h1>
+    <h1>Accounts similar to <bdi>{{ user }}</bdi></h1>
     <p class="meta">
-        {{ wiki }} · statistics from {{ updated }} · {{ n_users }} accounts with ≥ {{ min_words }} words
-        · {% if hours %}style + activity hours{% else %}style only{% endif %}
+        {{ wiki }} · data from {{ updated }} · {{ n_users }} accounts
+        · {% if hours %}with activity hours{% else %}without activity hours{% endif %}
     </p>
     <p class="links">
         <a href="https://{{ wiki }}/wiki/Special:Contributions/{{ user|urlencode }}" rel="noopener noreferrer">contributions</a>
@@ -17,14 +17,10 @@
     <div class="notice notice-error" role="alert">{{ error }}</div>
     {% else %}
     <div class="notice">
-        <p>A high score means the accounts use common words and punctuation in an unusually
-        similar way. People working on the same topics or doing the same tasks (e.g. closing
-        deletion discussions) also look alike — open “why” to see what they share.</p>
-        <p><strong>Match</strong> is roughly how many unrelated accounts would score this
-        high: <span class="badge badge-strong">strong</span> ≤ 0.1,
-        <span class="badge badge-possible">possible</span> ≤ 1, otherwise
-        <span class="badge badge-weak">weak</span>. On a large wiki the whole list has a high
-        σ; only strong and possible matches stand out from unrelated accounts.</p>
+        <p>A match is a hint, not proof: accounts working on the same topics or doing the
+        same tasks can also look alike. Only <span class="badge badge-strong">strong</span>
+        and <span class="badge badge-possible">possible</span> matches stand out from
+        unrelated accounts. See the <a href="https://checkuser.wikimedia.org/wiki/Help:Masz" rel="noopener noreferrer">user manual</a> for how to read the results.</p>
     </div>
     <div class="table-wrap">
     <table class="results">
@@ -51,7 +47,7 @@
                 </span>
                 <details>
                     <summary>why</summary>
-                    <p class="help">Words and punctuation both accounts use more (or less) than average, as z-scores:</p>
+                    <p class="help">What both accounts have in common:</p>
                     <ul class="chips">
                         {% for feature, za, zb in row.shared %}
                         <li><bdi>{{ feature }}</bdi> <span class="z">{{ '%+.1f'|format(za) }} / {{ '%+.1f'|format(zb) }}</span></li>

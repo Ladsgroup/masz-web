@@ -1,5 +1,6 @@
 """Who may check which wiki."""
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
@@ -69,6 +70,17 @@ def auth_user_in_wiki(username, wiki):
     if username in GODS:
         return True
     return is_checkuser(username, wiki)
+
+
+def wikis_for_user(username, wikis):
+    """The subset of ``wikis`` that ``username`` may check, in order. The
+    lookups run in parallel and fill the cache used by ``auth_user_in_wiki``."""
+    wikis = list(wikis)
+    if not wikis:
+        return []
+    with ThreadPoolExecutor(max_workers=min(len(wikis), 8)) as pool:
+        allowed = list(pool.map(lambda w: auth_user_in_wiki(username, w), wikis))
+    return [w for w, ok in zip(wikis, allowed) if ok]
 
 
 def get_wiki_db_name(url):
